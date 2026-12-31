@@ -24,7 +24,7 @@ You run `build.py` from your content folder, and the results are saved there.
 
 - [Typst](https://github.com/typst/typst#installation), to build the PDF. On Windows: `winget install --id Typst.Typst`
 - Python 3, with no extra packages
-- The Arial font. To use another font, change it in `template/harvard.typ`
+- The Liberation Sans font (free, same metrics as Arial). On Debian/Ubuntu: `sudo apt install fonts-liberation`; elsewhere, from [its releases](https://github.com/liberationfonts/liberation-fonts/releases). To use another font, change it in `template/harvard.typ`
 
 ## Try it
 
@@ -128,4 +128,4 @@ Create a folder such as `applications/2026-11-acme/` in your content folder, add
 | `Missing 'es' translation` | Add that language to the text shown in the message |
 | `Unknown experience id` | Make sure the variant uses an `id` that exists in `data/` |
 | `does not fit on one page` | Remove bullets or entries from the variant |
-| `unknown font family` | Install Arial, or change the font in `template/harvard.typ` |
+| `unknown font family` | Install Liberation Sans, or change the font in `template/harvard.typ` |
