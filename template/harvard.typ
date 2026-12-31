@@ -70,19 +70,46 @@
   }
 }
 
-#let harvard(cv, body) = {
+// Settings shared by the CV and the cover letter.
+#let base-style(doc, title, body) = {
   // No date, so rebuilding unchanged content produces an identical PDF.
-  set document(title: cv.name + " - CV", author: cv.name, date: none)
+  set document(title: doc.name + " - " + title, author: doc.name, date: none)
   set page(paper: "us-letter", margin: (x: 0.5in, y: 0.5in))
   // Liberation Sans is free and has Arial's metrics, so the layout matches an
   // Arial CV and builds the same anywhere, containers included.
-  set text(font: "Liberation Sans", size: 10pt, lang: cv.lang, hyphenate: false)
+  set text(font: "Liberation Sans", size: 10pt, lang: doc.lang, hyphenate: false)
   set par(justify: true, leading: 0.43em, spacing: 0.5em)
+  body
+}
+
+#let harvard(cv, body) = {
+  show: base-style.with(cv, "CV")
   set list(marker: [•], indent: 0.03in, body-indent: 0.2in, spacing: 0.43em)
   set block(spacing: 0.5em)
   show heading: it => block(above: 1.1em, below: 0.55em, text(size: 11pt, weight: "bold", it.body))
 
   cv-header(cv)
   cv.sections.map(cv-section).join()
+  body
+}
+
+// Cover letter: the CV's header, then a plain business letter.
+#let harvard-letter(letter, body) = {
+  show: base-style.with(letter, if letter.lang == "es" { "Carta de presentación" } else { "Cover letter" })
+  set page(margin: (x: 1in, y: 0.8in))
+  set text(size: 11pt)
+  set par(leading: 0.6em, spacing: 1.1em)
+
+  cv-header(letter)
+  v(2em)
+  par(letter.date)
+  if letter.to.len() > 0 { par(letter.to.join(linebreak())) }
+  v(0.5em)
+  par(letter.greeting)
+  letter.body.map(par).join()
+  v(0.5em)
+  par(letter.closing)
+  v(2.5em)
+  par(letter.name)
   body
 }

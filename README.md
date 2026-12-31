@@ -13,7 +13,7 @@ The generator and your content are kept apart, so the generator can be public wh
 ```text
 Generator (this folder)         Your content (any private folder)
 ├── build.py                    ├── data/            everything you could include
-├── cv.typ                      ├── variants/        one short file per CV version
+├── cv.typ, letter.typ          ├── variants/        one short file per CV version
 └── template/                   ├── applications/    optional, one folder per job
                                 └── output/          generated PDF and Markdown
 ```
@@ -34,7 +34,11 @@ From this folder:
 python build.py
 ```
 
-This builds the fictional examples into `output/`.
+This builds the fictional examples into `output/`. To see a CV tailored to one job, with its cover letter:
+
+```bash
+python build.py applications/2026-11-globex-backend
+```
 
 ## Use your own content
 
@@ -56,7 +60,7 @@ The script warns you if a CV doesn't fit on one page.
 
 ## Write your content
 
-These six files must exist in `data/`. Use `[]` for a file with nothing in it yet.
+These six files must exist in `data/`. Use `[]` for a file with nothing in it yet. `languages.yaml` is optional.
 
 | File | Content |
 |---|---|
@@ -66,6 +70,7 @@ These six files must exist in `data/`. Use `[]` for a file with nothing in it ye
 | `projects.yaml` | Projects |
 | `certifications.yaml` | Certifications |
 | `skills.yaml` | Skill groups |
+| `languages.yaml` | Languages and your level in each (optional) |
 
 Each entry has an `id`, which variants use to pick it. Bullets have one too, and their `tags` are notes to help you choose; they are never printed.
 
@@ -106,13 +111,51 @@ skills:
   - id: technical
     items: [TypeScript, NestJS, PostgreSQL] # or pick the skills you want
   - soft
+  - languages # a line built from data/languages.yaml
 ```
 
 Every section in `sections` except `profile` and `links` needs its own list.
 
+`languages` in the skills list adds a line such as *Languages: Spanish (native), English (intermediate, B1)*, which is where the Harvard format puts them. Write `{ id: languages, items: [english] }` to choose which ones. Because of this, no skill group in `skills.yaml` can use the id `languages`.
+
 ## Tailor a CV for a job
 
-Create a folder such as `applications/2026-11-acme/` in your content folder, add a `variant.yaml` with the same format, and build it with the command above. The PDF and Markdown are saved next to the variant, so you can see what you sent to each company.
+Create a folder such as `applications/2026-11-acme/` in your content folder, add a `variant.yaml` with the same format, and build it with the command above. The PDF and Markdown are saved next to the variant, so you can see what you sent to each company. See `applications/2026-11-globex-backend/` for a full example.
+
+### Reword text for one job
+
+To say a bullet or the summary in the job's own words, write it as `{ id, text }`. The `id` keeps the fact it comes from, and `text` replaces its wording, in the variant's language:
+
+```yaml
+profile:
+  id: backend
+  text: Software engineering student building REST APIs with NestJS and PostgreSQL.
+
+experience:
+  - id: acme-developer
+    bullets:
+      - id: query-tuning
+        text: Made slow reports faster by rewriting their PostgreSQL queries.
+      - rest-api # unchanged
+```
+
+Reword facts; don't add new ones. If a job asks for something that isn't in `data/`, add it there first.
+
+### Cover letter
+
+Add a `letter.yaml` next to the `variant.yaml`, and the same command also builds `<folder>-letter.pdf` and `.md`, with the CV's header:
+
+```yaml
+date: "2026-11-14"
+to: [Hiring team, Globex Corporation] # optional, one line each
+greeting: "Dear hiring team:"
+body:
+  - First paragraph.
+  - Second paragraph.
+closing: Sincerely,
+```
+
+The letter uses the variant's language unless you add `lang`. Put quotes around any text that ends with a colon, or that contains a colon followed by a space; YAML reads those as keys.
 
 ## Customize
 
@@ -127,5 +170,8 @@ Create a folder such as `applications/2026-11-acme/` in your content folder, add
 | `Variant not found` | Check the name, and leave out `.yaml` and `variants/` |
 | `Missing 'es' translation` | Add that language to the text shown in the message |
 | `Unknown experience id` | Make sure the variant uses an `id` that exists in `data/` |
-| `does not fit on one page` | Remove bullets or entries from the variant |
+| `Unknown profile summary` | Use a key that exists under `summaries` in `profile.yaml` |
+| `data/languages.yaml is missing or empty` | Add that file, or remove `languages` from the variant's skills |
+| `mapping values are not allowed` | Put quotes around the text on the line shown |
+| `does not fit on one page` | Remove bullets or entries from the variant, or shorten the letter |
 | `unknown font family` | Install Liberation Sans, or change the font in `template/harvard.typ` |

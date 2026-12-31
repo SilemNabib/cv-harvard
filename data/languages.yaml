@@ -1,0 +1,7 @@
+# Optional. A variant shows these by adding "languages" to its skills list.
+- id: spanish
+  name: { en: Spanish, es: Español }
+  level: { en: native, es: nativo }
+- id: english
+  name: { en: English, es: Inglés }
+  level: { en: "intermediate, B1", es: "intermedio, B1" }

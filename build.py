@@ -7,7 +7,8 @@ so your personal data can live outside this repo.
 Usage:
     python build.py                            every file in variants/
     python build.py base-en                    variants/base-en.yaml -> output/base-en.*
-    python build.py applications/2026-11-acme  its variant.yaml -> same folder
+    python build.py applications/2026-11-acme  its variant.yaml -> same folder,
+                                               plus its letter.yaml, if there is one
 """
 
 import json
@@ -20,7 +21,11 @@ from pathlib import Path
 GENERATOR = Path(__file__).resolve().parent
 PROJECT = Path.cwd()
 ENTRY = "cv.typ"
+LETTER_ENTRY = "letter.typ"
 VARIANT = "variant.yaml"
+LETTER = "letter.yaml"
+# Data files that may be missing; the build treats a missing one as empty.
+OPTIONAL_DATA = ["languages.yaml"]
 
 
 def typst(workspace, *args):
@@ -48,10 +53,17 @@ def locate(target):
 
 def prepare_workspace(workspace, variant):
     """Typst only reads files inside its root, so put generator and data together."""
-    shutil.copy(GENERATOR / ENTRY, workspace)
+    for entry in (ENTRY, LETTER_ENTRY):
+        shutil.copy(GENERATOR / entry, workspace)
     shutil.copytree(GENERATOR / "template", workspace / "template")
     shutil.copytree(PROJECT / "data", workspace / "data")
+    for name in OPTIONAL_DATA:
+        if not (workspace / "data" / name).exists():
+            (workspace / "data" / name).write_text("[]\n", encoding="utf-8")
     shutil.copy(variant, workspace / VARIANT)
+    letter = variant.parent / LETTER
+    if variant.name == VARIANT and letter.is_file():
+        shutil.copy(letter, workspace / LETTER)
 
 
 def contact_item(item):
@@ -94,6 +106,34 @@ def to_markdown(cv):
     return "\n".join(lines).rstrip() + "\n"
 
 
+def letter_markdown(letter):
+    lines = [f"# {letter['name']}", "", " · ".join(map(contact_item, letter["contact"])), ""]
+    lines += [letter["date"], ""]
+    if letter["to"]:
+        lines += ["  \n".join(letter["to"]), ""]
+    lines += [letter["greeting"], ""]
+    for paragraph in letter["body"]:
+        lines += [paragraph, ""]
+    lines += [letter["closing"], "", letter["name"]]
+    return "\n".join(lines) + "\n"
+
+
+def render(workspace, entry, label, output, markdown, name):
+    """Compile one document to PDF and Markdown, and warn if it is over one page."""
+    inputs = ("--input", f"variant={VARIANT}")
+
+    def query(what):
+        expression = f"query(<{what}>).first().value"
+        return json.loads(typst(workspace, "eval", expression, "--in", entry, *inputs))
+
+    typst(workspace, "compile", entry, str(output.with_suffix(".pdf")), *inputs)
+    output.with_suffix(".md").write_text(markdown(query(label)), encoding="utf-8", newline="\n")
+    pages = query("page-count")
+    print(f"{name}: {output.relative_to(PROJECT).as_posix()}.pdf and .md ({pages} page(s))")
+    if pages > 1:
+        print(f"warning: {name} does not fit on one page", file=sys.stderr)
+
+
 def build(target):
     variant, output = locate(target)
     if not variant.is_file():
@@ -103,19 +143,10 @@ def build(target):
     with tempfile.TemporaryDirectory() as temp:
         workspace = Path(temp)
         prepare_workspace(workspace, variant)
-        inputs = ("--input", f"variant={VARIANT}")
-
-        def query(label):
-            expression = f"query(<{label}>).first().value"
-            return json.loads(typst(workspace, "eval", expression, "--in", ENTRY, *inputs))
-
-        typst(workspace, "compile", ENTRY, str(output.with_suffix(".pdf")), *inputs)
-        output.with_suffix(".md").write_text(to_markdown(query("cv")), encoding="utf-8", newline="\n")
-        pages = query("page-count")
-
-    print(f"{target}: {output.relative_to(PROJECT).as_posix()}.pdf and .md ({pages} page(s))")
-    if pages > 1:
-        print(f"warning: {target} does not fit on one page", file=sys.stderr)
+        render(workspace, ENTRY, "cv", output, to_markdown, target)
+        if (workspace / LETTER).is_file():
+            letter_output = output.with_name(f"{output.name}-letter")
+            render(workspace, LETTER_ENTRY, "letter", letter_output, letter_markdown, f"{target} (letter)")
 
 
 def main():

@@ -38,6 +38,8 @@ Estudiante de ingeniería de software con experiencia en soporte técnico y aten
 
 **Habilidades técnicas:** Java, TypeScript, Python, NestJS, Spring Boot, PostgreSQL, Docker, Git/GitHub, Excel y Word (intermedio).
 
+**Idiomas:** Español (nativo), Inglés (intermedio, B1).
+
 ## Destacados / Enlaces / Portafolio
 
 GitHub: [https://github.com/example](https://github.com/example)

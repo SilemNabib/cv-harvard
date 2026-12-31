@@ -1,0 +1,27 @@
+# A CV tailored to one job. Same format as variants/, plus reworded text:
+# { id, text } keeps the fact from data/ and says it in this job's words.
+lang: en
+profile:
+  id: backend
+  text: >-
+    Software engineering student focused on backend development, building REST APIs
+    with NestJS and PostgreSQL, the stack this role uses.
+sections: [profile, experience, projects, education, skills, links]
+
+experience:
+  - id: acme-developer
+    bullets:
+      - id: query-tuning
+        text: Made slow reports faster by rewriting their PostgreSQL queries.
+      - rest-api
+  - id: university-support
+    bullets: [help-desk]
+
+projects: [task-api]
+education: [university]
+
+skills:
+  - id: technical
+    items: [TypeScript, NestJS, PostgreSQL, Docker]
+  - id: languages
+    items: [english, spanish] # or pick the ones you want, in this order

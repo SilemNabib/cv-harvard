@@ -13,6 +13,7 @@
   projects: yaml("data/projects.yaml"),
   certifications: yaml("data/certifications.yaml"),
   skills: yaml("data/skills.yaml"),
+  languages: yaml("data/languages.yaml"),
 ))
 
 #show: harvard.with(cv)

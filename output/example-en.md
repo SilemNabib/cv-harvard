@@ -52,6 +52,8 @@ Software engineering student focused on backend development, with hands-on exper
 
 **Soft Skills:** Teamwork, Adaptability.
 
+**Languages:** Spanish (native), English (intermediate, B1).
+
 ## Highlights / Links / Portfolio
 
 GitHub: [https://github.com/example](https://github.com/example)

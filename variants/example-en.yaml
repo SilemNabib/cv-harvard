@@ -16,3 +16,4 @@ skills:
   - id: technical
     items: [TypeScript, NestJS, PostgreSQL, Docker, Git/GitHub] # or pick the skills you want
   - soft
+  - languages # from data/languages.yaml
