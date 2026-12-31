@@ -8,6 +8,7 @@ Procesa las postulaciones de `cv-data` sin usuario: un servicio systemd de usuar
 - **Límite de uso:** guarda la hora de reinicio en `~/.local/state/cv-worker/state.json`, avisa y la retoma después.
 - **Fallos:** 3 intentos por postulación; después avisa y la deja.
 - **Git:** solo la carpeta de la postulación y `data/`, como `cv-worker`, con la deploy key `~/.ssh/cv-data-worker`.
+- **Seguimiento:** en las vueltas sin nada que procesar, sube los cambios de estado y notas hechos en la web (`meta.yaml` de postulaciones en `ready` o posterior, si es lo único que cambió en esa carpeta).
 
 ## Instalar
 

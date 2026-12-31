@@ -10,6 +10,8 @@ Lo lanza cada 2 minutos cv-worker.timer (systemd de usuario). En cada vuelta:
      cerrados (sin usuario no hay a quién preguntar).
   4. Hace commit y push de esa carpeta y de data/ con la deploy key del worker.
   5. Avisa por ntfy si quedó en `ready` o `needs-input`.
+  Si no hay nada que procesar, sube los cambios de seguimiento hechos en la web
+  (estado y notas en meta.yaml de postulaciones ya generadas).
 
 Configuración (variables de entorno, ver ~/.config/cv-worker/env):
   CLAUDE_CODE_OAUTH_TOKEN  token de `claude setup-token` (plan Pro, sin créditos de API)
@@ -256,11 +258,64 @@ def commit_and_push(old_name, folder, meta):
     body.append(f"Processed by cv-worker with claude -p ({MODEL}).")
     git("-c", "user.name=cv-worker", "commit", "-q", "-m", subject, "-m", "\n".join(body))
     log(f"commit: {subject}")
+    push()
+    log("push hecho")
+    return True
+
+
+TRACKING = {"ready", "sent", "interview", "offer", "rejected", "no-response"}
+
+
+def push():
     if git("push", "-q", "origin", "HEAD", check=False).returncode != 0:
         git("pull", "-q", "--rebase", "--autostash", "origin", "HEAD")
         git("push", "-q", "origin", "HEAD")
-    log("push hecho")
-    return True
+
+
+def sync_tracking():
+    """Commit de los cambios de seguimiento hechos en la web (estado y notas en meta.yaml).
+
+    Solo postulaciones ya generadas (ready o posterior) cuyo único cambio es meta.yaml:
+    así no se mete en algo que estés editando a mano en una sesión.
+    """
+    out = git("status", "--porcelain", "-z", "--untracked-files=all", "--", "applications").stdout
+    changed = {}
+    for entry in filter(None, out.split("\0")):
+        path = entry[3:]
+        parts = path.split("/")
+        if len(parts) >= 3:
+            changed.setdefault(parts[1], []).append((entry[:2], "/".join(parts[2:])))
+
+    lines = []
+    for name, files in sorted(changed.items()):
+        if [f for _, f in files] != ["meta.yaml"] or files[0][0] == "??":
+            continue
+        meta = read_meta(APPLICATIONS / name) or {}
+        status = meta.get("status")
+        if status not in TRACKING:
+            continue
+        before = git("show", f"HEAD:applications/{name}/meta.yaml", check=False)
+        old = (yaml.safe_load(before.stdout) or {}) if before.returncode == 0 else {}
+        who = meta.get("company") or name
+        if old.get("status") != status:
+            lines.append((f"mark {who} as {status}", name))
+        elif (old.get("notes") or "") != (meta.get("notes") or ""):
+            lines.append((f"update notes for {who}", name))
+        else:
+            lines.append((f"update tracking for {who}", name))
+    if not lines:
+        return
+    if DRY_RUN:
+        log(f"seguimiento: {[l for l, _ in lines]}")
+        return
+    git("add", "--", *[f"applications/{name}/meta.yaml" for _, name in lines])
+    subject = (f"chore(applications): {lines[0][0]}" if len(lines) == 1
+               else f"chore(applications): update tracking for {len(lines)} applications")
+    body = "\n".join(f"- {text}" for text, _ in lines) if len(lines) > 1 else ""
+    body += ("\n\n" if body else "") + "Changed from the web; committed by cv-worker."
+    git("-c", "user.name=cv-worker", "commit", "-q", "-m", subject, "-m", body)
+    push()
+    log(f"commit: {subject}")
 
 
 # ---------- ntfy ----------
@@ -311,6 +366,18 @@ def main():
 
     chosen = pick(state)
     if not chosen:
+        # Sin nada que procesar: sube lo que cambiaste en la web (estado, notas).
+        try:
+            sync_tracking()
+        except RuntimeError as error:
+            log(str(error))
+            if not state.get("sync_failed"):
+                notify("CV: falló el commit de seguimiento", str(error)[:500], tags=["warning"])
+                state["sync_failed"] = True
+                save_state(state)
+        else:
+            if state.pop("sync_failed", None):
+                save_state(state)
         return
     folder, meta, reason = chosen
     app_id = ensure_id(folder, meta)
