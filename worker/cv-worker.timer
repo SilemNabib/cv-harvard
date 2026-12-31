@@ -1,0 +1,10 @@
+# Cada 2 minutos después de que terminó la vuelta anterior (nunca dos a la vez).
+[Unit]
+Description=CV worker: revisar postulaciones pendientes cada 2 minutos
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target

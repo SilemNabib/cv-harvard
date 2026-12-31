@@ -1,0 +1,15 @@
+# Procesa una postulación pendiente de ~/cv-data con claude -p. Lo lanza cv-worker.timer.
+[Unit]
+Description=CV worker: una postulación pendiente de cv-data
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/cv-data
+# Token de claude setup-token, NTFY_URL, TZ… (chmod 600, fuera de Git)
+EnvironmentFile=%h/.config/cv-worker/env
+# claude y typst están en ~/.local/bin
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 %h/cv-harvard/worker/cv-worker.py
+TimeoutStartSec=50min
+Nice=10
