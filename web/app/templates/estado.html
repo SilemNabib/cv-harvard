@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Estado · {{ app.title }}{% endblock %}
+{% block back %}/p/{{ app.id }}{% endblock %}
+{% block heading %}{{ app.title }}{% endblock %}
+{% block subheading %}<span class="small muted">{{ app.role }}{% if app.role %} · {% endif %}{{ labels[app.status] | lower }}</span>{% endblock %}
+{% block main %}
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<form id="estado" method="post" action="/p/{{ app.id }}/estado" class="form">
+  <fieldset class="panel">
+    <legend class="label">Estado</legend>
+    <div class="choices">
+      {% for s in options %}
+      <label class="choice"><input type="radio" name="estado" value="{{ s }}" {% if s == app.status %}checked{% endif %}><span>{{ labels[s] }}</span></label>
+      {% endfor %}
+    </div>
+    {% if app.status not in options %}<p class="small muted">Ahora: {{ labels.get(app.status, app.status) }}. Elige uno para cambiarlo.</p>{% endif %}
+    <label for="comentario" class="small strong">Comentario para el historial <span class="muted normal">(opcional)</span></label>
+    <input id="comentario" name="comentario" type="text" placeholder="Ej.: llamada el 8 de enero">
+  </fieldset>
+
+  <section class="panel">
+    <h2 class="label">Historial</h2>
+    <ol class="timeline">
+      {% for h in history %}
+      <li class="{{ 'first' if loop.first }}">
+        <strong>{{ labels.get(h.status, h.status) }}</strong>
+        <span class="small muted">{{ short_date(h.date) }}{% if h.note %} · {{ h.note }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="panel">
+    <label for="notas" class="label">Notas</label>
+    <textarea id="notas" name="notas" rows="3">{{ app.meta.notes or "" }}</textarea>
+  </section>
+</form>
+
+{% if app.downloads %}
+<nav class="list" aria-label="Archivos">
+  {% for name, label in app.downloads %}
+  <a class="list-row" href="/p/{{ app.id }}/archivo/{{ name }}">{{ label }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6070" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% endblock %}
+{% block footer %}
+<div class="actions"><button class="btn primary" type="submit" form="estado">Guardar</button></div>
+{% endblock %}

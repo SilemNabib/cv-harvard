@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ app.title }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block heading %}{{ app.title }}{% endblock %}
+{% block subheading %}{% if app.role %}<span class="small muted">{{ app.role }}</span>{% endif %}{% endblock %}
+{% block main %}
+<section class="banner">
+  <span class="small">{{ "Respuestas guardadas" if answered else labels[app.status] }} · {{ ago(app) }}</span>
+  <strong>Puedes cerrar la página. Te llega una notificación cuando esté listo.</strong>
+</section>
+
+<section class="panel">
+  <h2 class="label">Progreso</h2>
+  <ol class="steps">
+    {% for step in steps %}
+    <li class="{{ step.state }}">
+      <span class="dot" aria-hidden="true">{% if step.state == "done" %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>{% endif %}</span>
+      <span class="stack"><strong>{{ step.title }}</strong><span class="small muted">{{ step.detail }}</span></span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="panel">
+  <h2 class="label">Lo que entendió</h2>
+  <dl class="facts">
+    <div><dt>Cargo</dt><dd>{{ app.role or "—" }}</dd></div>
+    <div><dt>Idioma del CV</dt><dd>{{ langs.get(app.meta.lang, "El de la oferta") }}</dd></div>
+    <div><dt>Origen</dt><dd>{{ sources.get(app.meta.source, "—") }}</dd></div>
+    <div><dt>Carta</dt><dd>{{ "Sí" if app.meta.cover_letter else "No" }}</dd></div>
+  </dl>
+  {% if app.meta.note %}<p class="small muted">Nota: {{ app.meta.note }}</p>{% endif %}
+</section>
+{% endblock %}
+{% block footer %}
+{% if answered %}
+<div class="actions"><a class="btn ghost" href="/p/{{ app.id }}/preguntas">Corregir respuestas</a></div>
+{% endif %}
+{% endblock %}

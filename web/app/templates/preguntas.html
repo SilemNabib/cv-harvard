@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Preguntas · {{ app.title }}{% endblock %}
+{% block heading %}{{ app.title }}{% endblock %}
+{% block subheading %}{% if app.role %}<span class="small muted">{{ app.role }}</span>{% endif %}{% endblock %}
+{% block main %}
+<p class="note">Esto no está en tu perfil y Claude no lo inventa. Lo que respondas se guarda en tu perfil maestro.</p>
+
+{% if not questions %}
+<p class="muted">analisis.md no tiene preguntas. <a class="link" href="/p/{{ app.id }}/archivo/analisis.md">Ver el análisis</a></p>
+{% endif %}
+
+<form id="respuestas" method="post" action="/p/{{ app.id }}/respuestas" class="form">
+  {% for q in questions %}
+  <fieldset class="panel">
+    <legend class="label">Pregunta {{ loop.index }} de {{ questions | length }}</legend>
+    <label for="r{{ q.n }}" class="question">{{ q.text }}</label>
+    <textarea id="r{{ q.n }}" name="r{{ q.n }}" rows="3">{{ q.answer }}</textarea>
+  </fieldset>
+  {% endfor %}
+</form>
+{% endblock %}
+{% block footer %}
+<div class="actions">
+  <button class="btn primary" type="submit" form="respuestas" name="accion" value="enviar">Enviar respuestas y continuar</button>
+  <button class="btn ghost" type="submit" form="respuestas" name="accion" value="saltar">Continuar sin responder</button>
+</div>
+{% endblock %}

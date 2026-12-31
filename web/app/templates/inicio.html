@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Postulaciones{% endblock %}
+{% block header %}
+<header class="home-head">
+  <p class="muted small strong">cv.silemnabib.me</p>
+  <h1>Postulaciones</h1>
+</header>
+{% endblock %}
+{% block main %}
+<a class="btn primary" href="/nueva">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  Nueva oferta
+</a>
+
+{% if not total %}
+<p class="muted">Todavía no hay postulaciones. Sube la primera oferta.</p>
+{% endif %}
+
+{% if groups.ask %}
+<section class="group">
+  <h2 class="label">Necesita tu respuesta</h2>
+  {% for row in groups.ask %}
+  <a class="card warn" href="/p/{{ row.app.id }}">
+    <span class="row"><strong>{{ row.app.title }}</strong><span class="pill warn">{{ row.pending }} pregunta{{ "s" if row.pending != 1 }}</span></span>
+    <span class="muted">{{ row.app.role or row.app.folder }}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if groups.running %}
+<section class="group">
+  <h2 class="label">En proceso</h2>
+  {% for row in groups.running %}
+  <a class="card" href="/p/{{ row.app.id }}">
+    <span class="row"><strong>{{ row.app.title }}</strong><span class="small muted">{{ ago(row.app) }}</span></span>
+    <span class="muted">{{ sources.get(row.app.meta.source, "Oferta") }} · {{ labels[row.item.status] | lower }}</span>
+    {% if row.percent is defined %}<span class="meter"><span style="width: {{ row.percent }}%"></span></span>{% endif %}
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if groups.ready %}
+<section class="group">
+  <h2 class="label">Listas para revisar</h2>
+  {% for row in groups.ready %}
+  <a class="card" href="/p/{{ row.app.id }}">
+    <span class="row"><strong>{{ row.app.title }}</strong>{% if row.item.match is not none %}<span class="pill accent">Coincidencia {{ row.item.match }}%</span>{% endif %}</span>
+    <span class="muted">{{ row.app.role }} · {{ "CV + carta listos" if row.app.has_letter else "CV listo" }}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if groups.sent %}
+<section class="group">
+  <h2 class="label">Enviadas</h2>
+  <div class="list">
+    {% for row in groups.sent %}
+    <a class="list-row" href="/p/{{ row.app.id }}/estado">
+      <span class="stack"><strong>{{ row.app.title }}</strong><span class="small muted">{{ row.app.role }} · {{ short_date(row.item.last_change) }}</span></span>
+      {% if row.item.todo.startswith("¿sin") %}
+      <span class="pill warn">¿Sin respuesta?</span>
+      {% else %}
+      <span class="pill {{ 'dark' if row.item.status in ('interview', 'offer') else 'grey' }}">{{ labels[row.item.status] }}</span>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Nueva oferta{% endblock %}
+{% block heading %}Nueva oferta{% endblock %}
+{% block main %}
+<p class="muted">Sube la oferta como quieras. Claude la lee, la cruza con tu perfil y te avisa cuando el CV esté listo.</p>
+
+<nav class="segmented" aria-label="Tipo de entrada">
+  <a href="/nueva?modo=link" {% if mode == "link" %}aria-current="page"{% endif %}>Link</a>
+  <a href="/nueva?modo=file" {% if mode == "file" %}aria-current="page"{% endif %}>PDF / foto</a>
+  <a href="/nueva?modo=text" {% if mode == "text" %}aria-current="page"{% endif %}>Texto</a>
+</nav>
+
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+<form id="nueva" method="post" action="/nueva" enctype="multipart/form-data" class="form">
+  <input type="hidden" name="modo" value="{{ mode }}">
+
+  {% if mode == "link" %}
+  <div class="field">
+    <label for="link">Link de la oferta</label>
+    <input id="link" name="link" type="url" inputmode="url" placeholder="https://…" required value="{{ form.link or '' }}">
+    <span class="hint">LinkedIn no se puede leer desde polaris: usa el botón Copiar oferta y pega el texto, o sube una captura.</span>
+  </div>
+  {% elif mode == "file" %}
+  <div class="field">
+    <label for="archivo" class="drop">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2F45C9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong>Elige un archivo o toma una foto</strong>
+      <span class="small muted">PDF, captura de pantalla o foto · hasta 10 MB</span>
+    </label>
+    <input id="archivo" name="archivo" type="file" accept="application/pdf,image/*" required>
+  </div>
+  {% else %}
+  <div class="field">
+    <label for="texto">Texto de la oferta</label>
+    <textarea id="texto" name="texto" rows="9" required placeholder="Pega aquí la descripción del cargo, requisitos, beneficios…">{{ form.texto or '' }}</textarea>
+  </div>
+  {% endif %}
+
+  <div class="field">
+    <label for="lang">Idioma del CV</label>
+    <select id="lang" name="lang">
+      <option value="" {% if not form.lang %}selected{% endif %}>El de la oferta</option>
+      <option value="es" {% if form.lang == "es" %}selected{% endif %}>Español</option>
+      <option value="en" {% if form.lang == "en" %}selected{% endif %}>Inglés</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="nota">Nota para Claude <span class="muted normal">(opcional)</span></label>
+    <input id="nota" name="nota" type="text" placeholder="Ej.: resalta lo de Kubernetes" value="{{ form.nota or '' }}">
+  </div>
+
+  <label class="check"><input type="checkbox" name="carta" value="1" {% if form.carta %}checked{% endif %}> Carta de presentación</label>
+</form>
+{% endblock %}
+{% block footer %}
+<div class="actions">
+  <button class="btn primary" type="submit" form="nueva">Enviar a Claude</button>
+</div>
+{% endblock %}

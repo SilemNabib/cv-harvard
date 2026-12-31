@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ app.title }}{% endblock %}
+{% block heading %}{{ app.title }}{% endblock %}
+{% block subheading %}<span class="small muted">{{ app.role }}{% if app.role %} · {% endif %}{{ labels[app.status] | lower }}</span>{% endblock %}
+{% block main %}
+<section class="panel score">
+  <span class="label">Coincidencia con la oferta</span>
+  {% if app.meta.match is not none %}
+  <strong class="big">{{ app.meta.match }}%</strong>
+  <span class="meter"><span style="width: {{ app.meta.match }}%"></span></span>
+  {% else %}
+  <strong class="big">—</strong>
+  {% endif %}
+  <span class="small muted">{{ langs.get(app.meta.lang, "") }} · formato Harvard{% if app.has_letter %} · con carta{% endif %}</span>
+</section>
+
+{% if req.met or req.partial or req.gaps %}
+<section class="panel">
+  {% if req.met or req.partial %}
+  <h2 class="label">Lo que pide y tienes</h2>
+  <div class="chips">
+    {% for r in req.met %}<span class="chip">{{ r }}</span>{% endfor %}
+    {% for r in req.partial %}<span class="chip half">{{ r }} · a medias</span>{% endfor %}
+  </div>
+  {% endif %}
+  {% if req.gaps %}
+  <h2 class="label">Brechas (no incluidas)</h2>
+  <div class="chips">{% for r in req.gaps %}<span class="chip gap">{{ r }}</span>{% endfor %}</div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if approach %}
+<section class="panel">
+  <h2 class="label">Enfoque del CV</h2>
+  {% for line in approach %}<p class="small">{{ line }}</p>{% endfor %}
+</section>
+{% endif %}
+
+<div class="downloads">
+  {% for name, label in app.downloads %}
+  <a class="download" href="/p/{{ app.id }}/archivo/{{ name }}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F45C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{ label }}
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block footer %}
+<div class="actions">
+  {% if app.status == "ready" %}
+  <form method="post" action="/p/{{ app.id }}/estado">
+    <input type="hidden" name="estado" value="sent">
+    <button class="btn primary" type="submit">Marcar enviada</button>
+  </form>
+  {% endif %}
+  <a class="btn ghost" href="/p/{{ app.id }}/estado">Estado y notas</a>
+</div>
+{% endblock %}
